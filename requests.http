@@ -1,0 +1,96 @@
+### Cliente HTTP para probar tu API (extensión REST Client de VS Code o cliente HTTP de IntelliJ).
+### Arranca la aplicación con: mvn spring-boot:run
+
+@host = http://localhost:8080
+
+### 5.1 Información de la aplicación
+GET {{host}}/api/info
+
+### 5.2 Listado (con y sin filtros)
+GET {{host}}/api/products
+
+###
+GET {{host}}/api/products?category=ELECTRONICS&name=port&maxPrice=1000&limit=5
+
+### 5.3 Detalle
+GET {{host}}/api/products/1
+
+### Detalle de un producto que no existe (404)
+GET {{host}}/api/products/999
+
+### Id no válido (400)
+GET {{host}}/api/products/0
+
+### 5.4 Crear (201)
+POST {{host}}/api/products
+Content-Type: application/json
+
+{
+  "name": "Teclado mecánico",
+  "description": "Switches rojos, formato 75 %",
+  "price": 59.90,
+  "stock": 20,
+  "category": "ELECTRONICS",
+  "supplier": { "name": "TecnoMayor", "email": "ventas@tecnomayor.com", "zipCode": "28001" }
+}
+
+### Crear con datos inválidos (400 con errors por campo)
+POST {{host}}/api/products
+Content-Type: application/json
+
+{
+  "name": "A",
+  "price": -3,
+  "stock": null,
+  "category": "HOME",
+  "supplier": { "name": "", "email": "no-es-un-email", "zipCode": "12" }
+}
+
+### Crear con JSON roto (400)
+POST {{host}}/api/products
+Content-Type: application/json
+
+{ "name": "Roto", "price": "caro" }
+
+### 5.5 Reemplazar (PUT)
+PUT {{host}}/api/products/2
+Content-Type: application/json
+
+{
+  "name": "Silla de oficina Pro",
+  "description": "Con soporte lumbar",
+  "price": 149.90,
+  "stock": 10,
+  "category": "HOME",
+  "supplier": { "name": "Muebles Norte", "email": "info@mueblesnorte.com", "zipCode": "48001" }
+}
+
+### 5.6 Modificar parcialmente (PATCH)
+PATCH {{host}}/api/products/2
+Content-Type: application/json
+
+{ "price": 139.90 }
+
+### 5.7 Borrar (204)
+DELETE {{host}}/api/products/3
+
+### 5.8 Vender
+POST {{host}}/api/products/1/sell?units=2
+
+### Vender más unidades de las que hay (409)
+POST {{host}}/api/products/4/sell?units=1
+
+### Unidades no válidas (400)
+POST {{host}}/api/products/1/sell?units=0
+
+### 5.9 Importar desde data/productos.csv
+POST {{host}}/api/products/import
+
+### 5.10 Exportar a CSV
+POST {{host}}/api/products/export
+
+### 5.11 Auditoría: últimas líneas
+GET {{host}}/api/audit
+
+###
+GET {{host}}/api/audit?last=2
