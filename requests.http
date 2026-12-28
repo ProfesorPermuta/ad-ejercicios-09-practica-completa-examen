@@ -65,16 +65,10 @@ Content-Type: application/json
   "supplier": { "name": "Muebles Norte", "email": "info@mueblesnorte.com", "zipCode": "48001" }
 }
 
-### 5.6 Modificar parcialmente (PATCH)
-PATCH {{host}}/api/products/2
-Content-Type: application/json
-
-{ "price": 139.90 }
-
-### 5.7 Borrar (204)
+### 5.6 Borrar (204)
 DELETE {{host}}/api/products/3
 
-### 5.8 Vender
+### 5.7 Vender
 POST {{host}}/api/products/1/sell?units=2
 
 ### Vender más unidades de las que hay (409)
@@ -83,13 +77,13 @@ POST {{host}}/api/products/4/sell?units=1
 ### Unidades no válidas (400)
 POST {{host}}/api/products/1/sell?units=0
 
-### 5.9 Importar desde data/productos.csv
+### 5.8 Importar desde data/productos.csv
 POST {{host}}/api/products/import
 
-### 5.10 Exportar a CSV
+### 5.9 Exportar a CSV
 POST {{host}}/api/products/export
 
-### 5.11 Auditoría: últimas líneas
+### 5.10 Auditoría: últimas líneas
 GET {{host}}/api/audit
 
 ###

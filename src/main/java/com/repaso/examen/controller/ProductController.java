@@ -3,7 +3,6 @@ package com.repaso.examen.controller;
 import java.math.BigDecimal;
 import java.util.List;
 
-import com.repaso.examen.domain.dto.request.ProductPatchRequest;
 import com.repaso.examen.domain.dto.request.ProductRequest;
 import com.repaso.examen.domain.dto.response.ExportResponse;
 import com.repaso.examen.domain.dto.response.ImportResponse;
@@ -53,32 +52,27 @@ public class ProductController {
         throw new UnsupportedOperationException("TODO");
     }
 
-    /** PATCH /api/products/{id} (5.6) */
-    public ProductResponse patch(Long id, ProductPatchRequest request) {
-        throw new UnsupportedOperationException("TODO");
-    }
-
-    /** DELETE /api/products/{id} (5.7) */
+    /** DELETE /api/products/{id} (5.6) */
     public void delete(Long id) {
         throw new UnsupportedOperationException("TODO");
     }
 
-    /** POST /api/products/{id}/sell (5.8): units es un parámetro de consulta. */
+    /** POST /api/products/{id}/sell (5.7): units es un parámetro de consulta. */
     public ProductResponse sell(Long id, Integer units) {
         throw new UnsupportedOperationException("TODO");
     }
 
-    /** POST /api/products/import (5.9) */
+    /** POST /api/products/import (5.8) */
     public ImportResponse importProducts() {
         throw new UnsupportedOperationException("TODO");
     }
 
-    /** POST /api/products/export (5.10) */
+    /** POST /api/products/export (5.9) */
     public ExportResponse exportProducts() {
         throw new UnsupportedOperationException("TODO");
     }
 
-    /** GET /api/audit (5.11): last es un parámetro de consulta. */
+    /** GET /api/audit (5.10): last es un parámetro de consulta. */
     public List<String> audit(Integer last) {
         throw new UnsupportedOperationException("TODO");
     }

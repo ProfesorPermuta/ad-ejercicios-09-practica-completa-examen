@@ -55,7 +55,7 @@ class ArquitecturaTest {
     @Test
     @DisplayName("Los DTO de entrada están en domain.dto.request")
     void dtoRequest() {
-        for (String n : List.of("SupplierRequest", "ProductRequest", "ProductPatchRequest")) {
+        for (String n : List.of("SupplierRequest", "ProductRequest")) {
             clase(BASE + ".domain.dto.request." + n);
         }
     }

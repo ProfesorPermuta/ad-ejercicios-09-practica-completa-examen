@@ -14,8 +14,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.web.servlet.ResultActions;
 
-@DisplayName("5.9 POST /api/products/import")
-class Endpoint09ImportTest extends BaseWebTest {
+@DisplayName("5.8 POST /api/products/import")
+class Endpoint08ImportTest extends BaseWebTest {
 
     /** Mismo contenido que data/productos.csv. */
     private static final String CSV_ENTREGADO = """

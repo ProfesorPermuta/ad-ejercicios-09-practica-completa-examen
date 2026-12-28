@@ -13,11 +13,14 @@ import com.repaso.examen.domain.entity.Product;
 import com.repaso.examen.domain.entity.Supplier;
 
 /**
- * "Base de datos" en memoria. YA ESTÁ HECHA: no hay que modificarla.
+ * "Base de datos" en memoria. YA ESTÁ HECHA. Puedes AÑADIRLE métodos nuevos si los necesitas, pero
+ * no cambiar ni quitar los que tiene (los tests usan {@code reset}, {@code findById}, {@code count}, {@code delete}...).
  * Empieza con 5 productos (ids 1 a 5).
  *
- * Guarda las entidades {@link Product} tal cual: lo que devuelve {@code findById} es la
- * propia entidad almacenada, así que modificarla (por ejemplo con un mapper) la actualiza.
+ * Guarda sus propias entidades y devuelve siempre COPIAS: lo que devuelven {@code findAll},
+ * {@code findById} y {@code save} es un objeto independiente. Modificarlo (por ejemplo con un mapper)
+ * NO cambia lo almacenado: para guardar los cambios de un producto que ya existe hay que llamar a
+ * {@link #save(Product)} con ese producto (con su id).
  */
 @Repository
 public class ProductRepository {
@@ -59,11 +62,11 @@ public class ProductRepository {
     }
 
     public synchronized List<Product> findAll() {
-        return List.copyOf(products);
+        return products.stream().map(ProductRepository::copy).toList();
     }
 
     public synchronized Optional<Product> findById(long id) {
-        return products.stream().filter(p -> p.getId() == id).findFirst();
+        return products.stream().filter(p -> p.getId() == id).findFirst().map(ProductRepository::copy);
     }
 
     /** ¿Hay ya un producto con ese nombre (sin distinguir mayúsculas)? */
@@ -75,11 +78,53 @@ public class ProductRepository {
         return products.size();
     }
 
-    /** Guarda un producto nuevo (le asigna el siguiente id) y lo devuelve. */
+    /**
+     * Guarda un producto y devuelve una copia de lo guardado.
+     * <ul>
+     *   <li>Si {@code product.getId()} es {@code null}: es nuevo, se le asigna el siguiente id.</li>
+     *   <li>Si trae id: sustituye al producto almacenado con ese id (actualización).</li>
+     * </ul>
+     *
+     * @throws IllegalArgumentException si trae un id que no existe
+     */
     public synchronized Product save(Product product) {
-        product.setId(nextId++);
-        products.add(product);
-        return product;
+        Product stored = copy(product);
+        if (stored.getId() == null) {
+            stored.setId(nextId++);
+            products.add(stored);
+        } else {
+            int index = indexOf(stored.getId());
+            if (index < 0) {
+                throw new IllegalArgumentException("No existe el producto " + stored.getId());
+            }
+            products.set(index, stored);
+        }
+        return copy(stored);
+    }
+
+    private int indexOf(long id) {
+        for (int i = 0; i < products.size(); i++) {
+            if (products.get(i).getId() == id) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    /** Copia en profundidad (incluido el proveedor). */
+    private static Product copy(Product p) {
+        Product c = new Product();
+        c.setId(p.getId());
+        c.setName(p.getName());
+        c.setDescription(p.getDescription());
+        c.setPrice(p.getPrice());
+        c.setStock(p.getStock());
+        c.setCategory(p.getCategory());
+        c.setSupplier(p.getSupplier() == null ? null
+                : new Supplier(p.getSupplier().getName(), p.getSupplier().getEmail(), p.getSupplier().getZipCode()));
+        c.setInternalCost(p.getInternalCost());
+        c.setCreatedAt(p.getCreatedAt());
+        return c;
     }
 
     /** {@code true} si borró algo, {@code false} si el id no existía. */

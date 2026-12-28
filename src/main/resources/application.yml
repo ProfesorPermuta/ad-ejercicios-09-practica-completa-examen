@@ -1,0 +1,14 @@
+app:
+  name: TiendaOnline
+  max-products: 10
+  admin-email: admin@tienda.com
+  allowed-origins:
+    - http://localhost:3000
+    - https://tienda.com
+  files:
+    import-file: data/productos.csv
+    export-dir: exports
+    audit-file: logs/audit.log
+  security:
+    token-expiration: 3600
+    secret: s3cr3t

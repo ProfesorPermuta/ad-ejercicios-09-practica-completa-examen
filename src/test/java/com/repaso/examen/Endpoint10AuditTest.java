@@ -13,8 +13,8 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 
-@DisplayName("5.11 GET /api/audit")
-class Endpoint11AuditTest extends BaseWebTest {
+@DisplayName("5.10 GET /api/audit")
+class Endpoint10AuditTest extends BaseWebTest {
 
     private static void escribirAuditoria(int lineas) throws Exception {
         Files.createDirectories(AUDIT_FILE.getParent());
@@ -106,5 +106,44 @@ class Endpoint11AuditTest extends BaseWebTest {
     void ultimasNoNumerico() throws Exception {
         comprobarError(mvc.perform(get("/api/audit").param("last", "todas")),
                 400, "Bad Request", "El parámetro 'last' tiene un valor no válido", "/api/audit");
+    }
+
+    /** Expresión regular del apartado 7.1 del enunciado. */
+    private static final String LINEA = "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)? \\| (CREATE|SELL|DELETE) \\| \\d+ \\| .+$";
+
+    @Test
+    @DisplayName("Apartado 7: cada línea cumple la expresión regular del enunciado, en UTF-8 y sin líneas en blanco")
+    void formatoDelEnunciado() throws Exception {
+        mvc.perform(post("/api/products").contentType(MediaType.APPLICATION_JSON).content(productoJson("Café ñandú")))
+                .andExpect(status().isCreated());
+        mvc.perform(post("/api/products/1/sell").param("units", "2")).andExpect(status().isOk());
+        mvc.perform(delete("/api/products/3")).andExpect(status().isNoContent());
+        Files.writeString(IMPORT_FILE, "nombre;precio;stock;categoria\nMesa;10;1;HOME\nSilla;10;1;HOME\n");
+        mvc.perform(post("/api/products/import")).andExpect(status().isOk());
+
+        String contenido = Files.readString(AUDIT_FILE, java.nio.charset.StandardCharsets.UTF_8);
+        assertThat(contenido).endsWith("\n").doesNotContain("\n\n").doesNotContain("\r\r");
+        java.util.List<String> lineas = Files.readAllLines(AUDIT_FILE, java.nio.charset.StandardCharsets.UTF_8);
+        assertThat(lineas).hasSize(5).allSatisfy(l -> assertThat(l).matches(LINEA));
+        assertThat(lineas.get(0)).matches(patronAuditoria("CREATE", 6, "Café ñandú"));
+        assertThat(lineas.get(1)).matches(patronAuditoria("SELL", 1, "Portátil 14\""));
+        assertThat(lineas.get(2)).matches(patronAuditoria("DELETE", 3, "El Quijote"));
+        assertThat(lineas.get(3)).matches(patronAuditoria("CREATE", 7, "Mesa"));
+        assertThat(lineas.get(4)).matches(patronAuditoria("CREATE", 8, "Silla"));
+    }
+
+    @Test
+    @DisplayName("Apartado 7.2: las operaciones que fallan o que no se registran no dejan ninguna línea")
+    void soloSeRegistraLoQueSeHaceBien() throws Exception {
+        mvc.perform(get("/api/products/1")).andExpect(status().isOk());
+        mvc.perform(get("/api/products/999")).andExpect(status().isNotFound());
+        mvc.perform(post("/api/products/4/sell")).andExpect(status().isConflict());
+        mvc.perform(delete("/api/products/999")).andExpect(status().isNotFound());
+        mvc.perform(post("/api/products").contentType(MediaType.APPLICATION_JSON).content("{}"))
+                .andExpect(status().isBadRequest());
+        mvc.perform(post("/api/products").contentType(MediaType.APPLICATION_JSON).content(productoJson("El Quijote")))
+                .andExpect(status().isConflict());
+        mvc.perform(post("/api/products/export")).andExpect(status().isOk());
+        assertThat(AUDIT_FILE).doesNotExist();
     }
 }

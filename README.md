@@ -21,4 +21,4 @@ mvn test                              # todo el examen
 mvn test -Dtest=Endpoint04CreateTest  # solo un apartado
 ```
 
-Hay una clase de test por endpoint (`Endpoint01InfoTest` … `Endpoint11AuditTest`) y otras para los errores, la configuración y la arquitectura. No modifiques nada de `src/test`. Una vez resuelto, deben pasar todos. Además, no modifiques `Product`, `Supplier`, `Category` ni `ProductRepository`.
+Hay una clase de test por endpoint (`Endpoint01InfoTest` … `Endpoint10AuditTest`) y otras para los errores, la configuración y la arquitectura. No modifiques nada de `src/test`. Una vez resuelto, deben pasar todos. Además, no modifiques `Product`, `Supplier`, `Category` ni `ProductRepository`.

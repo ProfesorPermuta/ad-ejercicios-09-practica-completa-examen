@@ -15,8 +15,8 @@ import org.junit.jupiter.api.Test;
 
 import com.jayway.jsonpath.JsonPath;
 
-@DisplayName("5.10 POST /api/products/export")
-class Endpoint10ExportTest extends BaseWebTest {
+@DisplayName("5.9 POST /api/products/export")
+class Endpoint09ExportTest extends BaseWebTest {
 
     private static final Path CSV = EXPORT_DIR.resolve("productos.csv");
     private static final Path RESPALDO = EXPORT_DIR.resolve("backup").resolve("productos.csv");

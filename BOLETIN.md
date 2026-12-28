@@ -5,12 +5,12 @@
 > | Boletín | Contenido | Dónde aparece en el examen |
 > |---|---|---|
 > | 1 | Endpoints (`@RestController`, `@RequestParam`, `@PathVariable`, `@RequestBody`, códigos de estado) | Apartado 5 (todos los endpoints) |
-> | 2 | Validaciones (`@Valid`, objetos anidados, `@PathVariable` / `@RequestParam`) | 5.2 a 5.8 |
+> | 2 | Validaciones (`@Valid`, objetos anidados, `@PathVariable` / `@RequestParam`) | 5.2 a 5.7 |
 > | 3 | `@RestControllerAdvice` y `ErrorResponse` | Apartado 6 |
 > | 4 | Configuración en YAML con `@ConfigurationProperties`, validación y perfiles | Apartado 3 y 5.1 |
-> | 5 | Leer ficheros con NIO | 5.9 y 5.11 |
-> | 6 | Leer un CSV línea a línea | 5.9 |
-> | 7 | Escribir ficheros con NIO | 5.8, 5.9, 5.10 y 5.11 |
+> | 5 | Leer ficheros con NIO | 5.8 y 5.10 |
+> | 6 | Leer un CSV línea a línea | 5.8 |
+> | 7 | Escribir ficheros con NIO | 5.7, 5.8, 5.9, 5.10 y apartado 7 |
 > | 8 | Mappers con MapStruct | Apartado 4 y todos los endpoints de `/api/products` |
 >
 > Los apuntes del curso (`01-endpoints.md` … `08-mapstruct.md`) son tu material de consulta. En un examen no hay pistas: el enunciado dice **qué** debe hacer la API, no **cómo**.
@@ -18,18 +18,18 @@
 ## Cómo trabajar
 
 1. Abre esta carpeta como proyecto Maven (Java 25). En el `pom.xml` ya están Spring Web, Validation, Lombok y MapStruct (configurados para funcionar juntos). Las entidades usan `@Data`, `@NoArgsConstructor` y `@AllArgsConstructor` de Lombok; en tus clases puedes usar Lombok o `record`, como prefieras.
-2. Ya está hecho (**no lo modifiques**): las entidades [Product](src/main/java/com/repaso/examen/domain/entity/Product.java), [Supplier](src/main/java/com/repaso/examen/domain/entity/Supplier.java) y [Category](src/main/java/com/repaso/examen/domain/entity/Category.java), el repositorio [ProductRepository](src/main/java/com/repaso/examen/repository/ProductRepository.java), [ExamenApplication](src/main/java/com/repaso/examen/ExamenApplication.java) y el fichero [data/productos.csv](data/productos.csv).
-3. Ya existen los DTO (`record`) de [request](src/main/java/com/repaso/examen/domain/dto/request) y [response](src/main/java/com/repaso/examen/domain/dto/response), excepto `ErrorResponse`. Los `Response` **no se tocan**; en los `Request` solo **añades las anotaciones de validación**.
+2. Ya está hecho (**no lo modifiques**): las entidades [Product](src/main/java/com/repaso/examen/domain/entity/Product.java), [Supplier](src/main/java/com/repaso/examen/domain/entity/Supplier.java) y [Category](src/main/java/com/repaso/examen/domain/entity/Category.java), [ExamenApplication](src/main/java/com/repaso/examen/ExamenApplication.java) y el fichero [data/productos.csv](data/productos.csv). Tampoco se tocan las cinco [excepciones](src/main/java/com/repaso/examen/exception) de negocio (`ProductNotFoundException`, `ImportFileNotFoundException`, `OutOfStockException`, `DuplicateProductException` y `CatalogFullException`): ya existen, cada una con su mensaje. Las lanza tu servicio. El repositorio [ProductRepository](src/main/java/com/repaso/examen/repository/ProductRepository.java) también viene hecho: **puedes añadirle métodos nuevos** si los necesitas (por ejemplo, para buscar), pero no cambiar ni quitar los que tiene, porque los tests los usan.
+3. Ya existen los DTO (`record`) de [request](src/main/java/com/repaso/examen/domain/dto/request) y [response](src/main/java/com/repaso/examen/domain/dto/response), incluido `ErrorResponse`. Los `Response` **no se tocan**; en los `Request` solo **añades las anotaciones de validación**.
 4. El punto de partida de la capa web es [ProductController](src/main/java/com/repaso/examen/controller/ProductController.java): una clase **sin ninguna anotación de Spring**, con un método por endpoint que lanza `UnsupportedOperationException`. Mientras no la conviertas en un controller, ningún endpoint responde (`404`). Anótala, inyecta tu servicio y quita las excepciones; puedes repartirla en varios controllers.
-5. La configuración parte de [AppProperties](src/main/java/com/repaso/examen/config/AppProperties.java): un `record` **sin anotaciones** con los campos del apartado 3. Lo enlazas, lo registras, le añades las validaciones y escribes los YAML.
-6. Todo lo demás (servicio, mapper, excepciones, `ErrorResponse`, `application.yml`...) lo creas tú.
+5. La configuración parte de un `record` [AppProperties](src/main/java/com/repaso/examen/config/AppProperties.java) **vacío**, que completas tú entero (apartado 3), y de un [application.yml](src/main/resources/application.yml) ya escrito con los valores del apartado 3.1. Tú creas `AppProperties` con sus campos, la enlazas y registras, le añades las validaciones y escribes el `application-prod.yml` del perfil `prod`.
+6. Todo lo demás (servicio, mapper, la lógica de ficheros...) lo creas tú. El manejador de errores parte de un esqueleto: [GlobalHandler](src/main/java/com/repaso/examen/exception/GlobalHandler.java), una clase **sin ninguna anotación de Spring** con un método por cada error del apartado 6 que lanza `UnsupportedOperationException`. Tú le pones las anotaciones y escribes el código de cada método.
 7. Arranca con `mvn spring-boot:run` (puerto 8080) y prueba tu API con [requests.http](requests.http).
 8. Comprueba tu trabajo con los tests, una clase por endpoint:
    ```
    mvn test                              # todo el examen
    mvn test -Dtest=Endpoint04CreateTest  # solo el POST (5.4)
    ```
-   Clases: `Endpoint01InfoTest` … `Endpoint11AuditTest` (apartado 5), `ErroresTest` (6), `ConfiguracionTest` y `ConfiguracionPerfilProdTest` (3) y `ArquitecturaTest` (4). Los tests de endpoints guardan los ficheros en una carpeta temporal: no tocan tus carpetas `exports` ni `logs`. **No modifiques nada de `src/test`.**
+   Clases: `Endpoint01InfoTest` … `Endpoint10AuditTest` (apartado 5), `ErroresTest` (6), `ConfiguracionTest` y `ConfiguracionPerfilProdTest` (3) y `ArquitecturaTest` (4). Los tests de endpoints guardan los ficheros en una carpeta temporal: no tocan tus carpetas `exports` ni `logs`. **No modifiques nada de `src/test`.**
 
 > Al empezar, algunos tests de «404» o de «400» pueden pasar sin hacer nada (Spring ya responde 404 a una ruta que no existe). No cuentan: un apartado está hecho cuando pasan **todos** los tests de su clase.
 
@@ -104,33 +104,37 @@
 
 ## 3. Configuración
 
-La aplicación se configura con un único objeto tipado, **`AppProperties`**, enlazado con las claves que empiezan por `app` en `src/main/resources/application.yml`. Debe registrarse automáticamente (`@ConfigurationPropertiesScan` en la clase principal). El `record` con sus campos ya existe, sin anotaciones.
+La aplicación se configura con un único objeto tipado, **`AppProperties`**, enlazado con las claves que empiezan por `app` en `src/main/resources/application.yml`. Debe registrarse automáticamente (`@ConfigurationPropertiesScan` en la clase principal). El `record` `AppProperties` existe pero está **vacío** (`public record AppProperties() {}`): lo completas tú con sus campos. El `application.yml` con los valores por defecto del apartado 3.1 ya existe; el `application-prod.yml` (apartado 3.3) también lo escribes tú.
 
 ### 3.1 Valores (perfil por defecto)
 
-| Clave YAML | Campo Java | Valor |
-|---|---|---|
-| `app.name` | `name` | `TiendaOnline` |
-| `app.max-products` | `maxProducts` | `10` |
-| `app.admin-email` | `adminEmail` | `admin@tienda.com` |
-| `app.allowed-origins` | `allowedOrigins` | lista: `http://localhost:3000` y `https://tienda.com` |
-| `app.files.import-file` | `files.importFile` | `data/productos.csv` |
-| `app.files.export-dir` | `files.exportDir` | `exports` |
-| `app.files.audit-file` | `files.auditFile` | `logs/audit.log` |
-| `app.security.token-expiration` | `security.tokenExpiration` | `3600` |
-| `app.security.secret` | `security.secret` | `s3cr3t` |
+Estos son los valores que ya tiene el [application.yml](src/main/resources/application.yml) entregado:
+
+| Clave YAML | Valor |
+|---|---|
+| `app.name` | `TiendaOnline` |
+| `app.max-products` | `10` |
+| `app.admin-email` | `admin@tienda.com` |
+| `app.allowed-origins` | lista: `http://localhost:3000` y `https://tienda.com` |
+| `app.files.import-file` | `data/productos.csv` |
+| `app.files.export-dir` | `exports` |
+| `app.files.audit-file` | `logs/audit.log` |
+| `app.security.token-expiration` | `3600` |
+| `app.security.secret` | `s3cr3t` |
+
+Los campos de `AppProperties` los deduces tú del YAML. `AppProperties` debe ser un **`record`**; los bloques `files` y `security` también son records (internos o en su propio fichero, con el nombre de tipo que quieras).
 
 ### 3.2 Validación al arrancar
 
 Una configuración incorrecta debe **impedir que la aplicación arranque**:
 
-| Campo | Regla |
+| Clave | Regla |
 |---|---|
-| `name` | No vacío |
-| `maxProducts` | Mínimo 1. **Si no aparece en el YAML, vale 100** |
-| `adminEmail` | Formato de email |
-| `files` | Obligatorio. Sus tres campos (`importFile`, `exportDir`, `auditFile`) no pueden estar vacíos |
-| `security` | Obligatorio. `tokenExpiration` positivo y `secret` no vacío |
+| `app.name` | No vacío |
+| `app.max-products` | Mínimo 1. **Si no aparece en el YAML, vale 100** |
+| `app.admin-email` | Formato de email |
+| `app.files` | Obligatorio. Sus tres claves (`import-file`, `export-dir`, `audit-file`) no pueden estar vacías |
+| `app.security` | Obligatorio. `token-expiration` positivo y `secret` no vacío |
 
 ### 3.3 Perfil `prod`
 
@@ -166,7 +170,7 @@ com.repaso.examen
 │       └── response    Lo que recibe el cliente
 ├── mapper              ProductMapper (MapStruct)
 ├── config              AppProperties
-└── exception           Excepciones propias y @RestControllerAdvice
+└── exception           Excepciones de negocio y esqueleto GlobalHandler (ya hechos); tú completas el manejador
 ```
 
 Qué hace cada capa:
@@ -179,26 +183,27 @@ Qué hace cada capa:
 
 Las dependencias van siempre en un sentido: `controller` → `service` → `repository`. Las excepciones de negocio (`ProductNotFoundException`...) las lanza el servicio y las convierte en respuesta el `@RestControllerAdvice`. Inyecta las dependencias por constructor.
 
+**El `ProductRepository` devuelve copias, no las entidades almacenadas.** `findAll`, `findById` y `save` entregan objetos independientes: modificar uno (con el mapper, con un `setStock`...) **no cambia** lo que hay guardado. Para que un cambio quede guardado hay que llamar a `save(producto)` con el producto modificado, sin quitarle el `id`: si el `id` es `null` se crea un producto nuevo, y si trae un `id` existente se sustituye el que había. Si necesitas otra operación, añade un método nuevo al repositorio; los existentes no se modifican. Sus métodos actuales son `findAll`, `findById`, `existsByName`, `count`, `save` y `delete`.
+
 ### 4.2 Clases a crear
 
-La entidad `Product` ya existe y **nunca** sale por la API. Ya están hechos en el proyecto todos los DTO de la tabla **salvo `ErrorResponse`** (en los `Request` solo falta añadir las validaciones), y el esqueleto del controller. El resto lo creas tú. `ProductMapper` es una interfaz de MapStruct.
+La entidad `Product` ya existe y **nunca** sale por la API. Ya están hechos en el proyecto todos los DTO de la tabla (en los `Request` solo falta añadir las validaciones), las excepciones de negocio y los esqueletos del controller y del manejador de errores; `AppProperties` existe como record vacío. El resto lo creas tú. `ProductMapper` es una interfaz de MapStruct.
 
 | Clase | Paquete | Campos | Uso |
 |---|---|---|---|
 | `SupplierRequest` | `domain.dto.request` | `name`, `email`, `zipCode` | Proveedor dentro de `ProductRequest` |
 | `ProductRequest` | `domain.dto.request` | `name`, `description`, `price`, `stock`, `category`, `supplier` (`SupplierRequest`) | Cuerpo de `POST` y `PUT` |
-| `ProductPatchRequest` | `domain.dto.request` | `name`, `description`, `price`, `stock` (todos opcionales) | Cuerpo de `PATCH` |
 | `ProductResponse` | `domain.dto.response` | `id`, `name`, `description`, `price`, `stock`, `category` (texto), `supplierName`, `createdAt` (texto `dd/MM/yyyy`) | Detalle de un producto |
 | `ProductSummaryResponse` | `domain.dto.response` | `id`, `label`, `price` | Elemento del listado |
 | `InfoResponse` | `domain.dto.response` | `name`, `maxProducts`, `adminEmail`, `allowedOrigins` | `GET /api/info` |
 | `ImportResponse` | `domain.dto.response` | `imported` (entero), `errors` (lista de textos) | `POST /api/products/import` |
 | `ExportResponse` | `domain.dto.response` | `file` (texto), `rows` (entero) | `POST /api/products/export` |
-| `ErrorResponse` | `domain.dto.response` | ver apartado 2.2 | Todos los errores |
+| `ErrorResponse` | `domain.dto.response` | ver apartado 2.2 (ya hecho) | Todos los errores |
 | `ProductMapper` | `mapper` | ver apartado 4.3 | Conversión entre entidades y DTOs |
-| `AppProperties` | `config` | ver apartado 3 (esqueleto hecho, sin anotaciones) | Configuración tipada |
+| `AppProperties` | `config` | ver apartado 3 (record vacío, lo completas tú) | Configuración tipada |
 | `ProductController` y los demás controllers que necesites | `controller` | — | Endpoints del apartado 5 |
 | `ProductService` y los demás servicios que necesites | `service` | — | Lógica de negocio y ficheros |
-| `ProductNotFoundException`, `ImportFileNotFoundException`, `OutOfStockException`, `DuplicateProductException`, `CatalogFullException` y el `@RestControllerAdvice` | `exception` | — | Apartado 6 |
+| `GlobalHandler` (el `@RestControllerAdvice`) | `exception` | — | Apartado 6. Esqueleto hecho, sin anotaciones; las cinco excepciones de negocio ya existen en este paquete |
 
 ### 4.3 El mapper `ProductMapper`
 
@@ -210,7 +215,6 @@ Un único mapper de MapStruct, bean de Spring, que debe cubrir:
 | `Product` → `ProductResponse` | `supplierName` sale de `supplier.name`. `category` como texto. `createdAt` con formato `dd/MM/yyyy`. **No** aparece `internalCost` |
 | `Product` → `ProductSummaryResponse` | `label` = `name` + `" ["` + `category` + `"]"` (p. ej. `Portátil 14" [ELECTRONICS]`) |
 | `ProductRequest` + `Product` existente (`PUT`) | Copia los campos del request sobre la entidad. **Nunca** cambia `id`, `createdAt` ni `internalCost` |
-| `ProductPatchRequest` + `Product` existente (`PATCH`) | Copia solo los campos que **no** vienen a `null`; los demás conservan su valor |
 
 ---
 
@@ -225,12 +229,11 @@ Resumen:
 | 5.3 | `GET /api/products/{id}` | Detalle de un producto | `200` |
 | 5.4 | `POST /api/products` | Crear un producto | `201` |
 | 5.5 | `PUT /api/products/{id}` | Reemplazar un producto | `200` |
-| 5.6 | `PATCH /api/products/{id}` | Modificar parcialmente | `200` |
-| 5.7 | `DELETE /api/products/{id}` | Borrar un producto | `204` |
-| 5.8 | `POST /api/products/{id}/sell` | Vender unidades | `200` |
-| 5.9 | `POST /api/products/import` | Importar desde CSV | `200` |
-| 5.10 | `POST /api/products/export` | Exportar a CSV | `200` |
-| 5.11 | `GET /api/audit` | Consultar el registro de auditoría | `200` |
+| 5.6 | `DELETE /api/products/{id}` | Borrar un producto | `204` |
+| 5.7 | `POST /api/products/{id}/sell` | Vender unidades | `200` |
+| 5.8 | `POST /api/products/import` | Importar desde CSV | `200` |
+| 5.9 | `POST /api/products/export` | Exportar a CSV | `200` |
+| 5.10 | `GET /api/audit` | Consultar el registro de auditoría | `200` |
 
 En **todos** los endpoints con `{id}`, el id debe ser **positivo** (mayor que 0); si no, `400`.
 
@@ -341,7 +344,7 @@ Crea un producto. Cuerpo: `ProductRequest`.
 
 - Si ya hay un producto con ese nombre (sin distinguir mayúsculas) → `409`.
 - Si el catálogo ya tiene `app.max-products` productos → `409`.
-- Se guarda con el `ProductRepository`, y se añade una línea `CREATE` al registro de auditoría (apartado 5.11).
+- Se guarda con el `ProductRepository`, y se añade una línea `CREATE` al registro de auditoría (apartado 7).
 
 **Respuestas**
 
@@ -365,25 +368,7 @@ Sustituye los datos de un producto existente. Cuerpo: `ProductRequest`, con **la
 
 ---
 
-### 5.6 `PATCH /api/products/{id}`
-
-Modifica solo los campos enviados. Cuerpo: `ProductPatchRequest`; los campos que no vengan **no se tocan**.
-
-```json
-{ "price": 139.90 }
-```
-
-**Validación** (solo si el campo viene): `name` entre 3 y 50 caracteres; `description` máximo 200; `price` mayor que 0; `stock` mayor o igual que 0.
-
-| Código | Cuándo |
-|---|---|
-| `200` | `ProductResponse` actualizado |
-| `400` | `id` no válido, algún campo enviado no cumple su regla, o JSON ilegible |
-| `404` | El producto no existe |
-
----
-
-### 5.7 `DELETE /api/products/{id}`
+### 5.6 `DELETE /api/products/{id}`
 
 Borra el producto y añade una línea `DELETE` a la auditoría.
 
@@ -395,7 +380,7 @@ Borra el producto y añade una línea `DELETE` a la auditoría.
 
 ---
 
-### 5.8 `POST /api/products/{id}/sell`
+### 5.7 `POST /api/products/{id}/sell`
 
 Vende unidades de un producto: **resta** esas unidades de su `stock`.
 
@@ -419,7 +404,7 @@ Vende unidades de un producto: **resta** esas unidades de su `stock`.
 
 ---
 
-### 5.9 `POST /api/products/import`
+### 5.8 `POST /api/products/import`
 
 Lee el fichero `app.files.import-file` y crea un producto por cada línea correcta. No recibe cuerpo.
 
@@ -471,7 +456,7 @@ Con el catálogo inicial (5 productos) y `data/productos.csv` tal y como se entr
 
 ---
 
-### 5.10 `POST /api/products/export`
+### 5.9 `POST /api/products/export`
 
 Escribe todo el catálogo, en orden de id, en `<app.files.export-dir>/productos.csv`. No recibe cuerpo.
 
@@ -495,17 +480,11 @@ id;nombre;precio;stock;categoria;proveedor
 
 ---
 
-### 5.11 `GET /api/audit`
+### 5.10 `GET /api/audit`
 
 Devuelve las últimas líneas del registro de auditoría `app.files.audit-file`.
 
-**El registro** es un fichero de texto (UTF-8) al que se **añade una línea al final** (sin borrar lo anterior; se crea, junto con su carpeta, si no existe) cada vez que se crea (`CREATE`), vende (`SELL`) o borra (`DELETE`) un producto, con este formato:
-
-```
-2026-12-27T10:15:30.123 | SELL | 1 | Portátil 14"
-```
-
-es decir: `<LocalDateTime.now()> | <ACCIÓN> | <id del producto> | <nombre del producto>`. Cada acción deja **una línea** terminada en salto de línea.
+**El registro** es el fichero `app.files.audit-file`. Qué se escribe en él, y con qué formato exacto, se define en el **apartado 7**; aquí solo se **lee**: cada elemento del array es una línea del fichero, tal cual está escrita.
 
 **Parámetros de consulta**
 
@@ -541,24 +520,84 @@ Todos los errores se devuelven con el `ErrorResponse` del apartado 2.2. Estos so
 
 Condiciones:
 
-- Los nombres de excepción entre paréntesis son obligatorios y las creas tú.
+- Las cinco excepciones de la tabla con nombre entre paréntesis **ya están hechas** (paquete `exception`) y su mensaje ya es el de la tabla: solo tienes que usar `ex.getMessage()`. Lo que completas tú es [GlobalHandler](src/main/java/com/repaso/examen/exception/GlobalHandler.java): anotarlo y escribir sus métodos.
 - El `500` **nunca** incluye el mensaje de la excepción original: el cliente no ve detalles internos. La excepción completa se **registra en el log** (`Logger`).
 - El handler genérico no puede ocultar a los demás: cada excepción de la tabla mantiene su código.
 
 ---
 
-## 7. Evaluación
+## 7. Formato del registro de auditoría
+
+El registro de auditoría es un fichero de texto en la ruta `app.files.audit-file`. Lo escriben las operaciones indicadas más abajo y lo lee `GET /api/audit` (apartado 5.10). **Los tests comprueban este formato carácter a carácter**: sigue exactamente lo que se describe aquí.
+
+### 7.1 Una línea por operación
+
+Cada operación añade **una línea** con **cuatro campos separados por ` | `** (espacio, barra vertical, espacio):
+
+```
+<fecha-hora> | <ACCIÓN> | <id> | <nombre>
+```
+
+| Campo | Contenido |
+|---|---|
+| `<fecha-hora>` | Momento de la operación: `LocalDateTime.now()` en formato ISO-8601 con una `T` entre fecha y hora, como lo devuelve su `toString()`: `2026-12-27T10:15:30.123`. Los segundos y los decimales pueden faltar si valen 0 (`2026-12-27T10:15`), y la fracción de segundo puede tener 1 a 9 cifras |
+| `<ACCIÓN>` | Exactamente `CREATE`, `SELL` o `DELETE`, en mayúsculas |
+| `<id>` | El `id` del producto afectado, como número, sin ceros ni espacios añadidos |
+| `<nombre>` | El `name` del producto afectado, tal cual, sin comillas ni recortes |
+
+Ejemplos de un fichero correcto:
+
+```
+2026-12-27T10:15:30.123 | CREATE | 6 | Teclado mecánico
+2026-12-27T10:16:02.481 | SELL | 1 | Portátil 14"
+2026-12-27T10:17:45.007 | DELETE | 3 | El Quijote
+```
+
+Todo el contenido de una línea se ajusta a esta expresión regular:
+
+```
+^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)? \| (CREATE|SELL|DELETE) \| \d+ \| .+$
+```
+
+Sin espacios al principio ni al final de la línea, ni más separadores de los tres indicados, ni campos extra.
+
+### 7.2 Qué operaciones se registran
+
+| Operación | Acción | `id` y `nombre` |
+|---|---|---|
+| `POST /api/products` (5.4) | `CREATE` | Los del producto creado (con su `id` nuevo) |
+| Cada producto creado por `POST /api/products/import` (5.8) | `CREATE` | Los del producto importado, **en el orden del fichero** |
+| `POST /api/products/{id}/sell` (5.7) | `SELL` | Los del producto vendido |
+| `DELETE /api/products/{id}` (5.6) | `DELETE` | Los del producto borrado (el `id` y el `nombre` que tenía) |
+
+**No** se registra nada en: `GET`, `PUT`, la exportación, una venta rechazada por falta de stock, un borrado de un producto que no existe, una línea del CSV rechazada ni ninguna petición que acabe en error (`4xx` o `5xx`).
+
+### 7.3 Cómo se escribe el fichero
+
+- Codificación **UTF-8**.
+- Cada línea termina con un salto de línea (`System.lineSeparator()`), incluida la última: el fichero acaba siempre en salto de línea y no hay líneas en blanco entre registros.
+- Se **añade al final**: nunca se borra ni se reescribe lo anterior.
+- Si el fichero no existe, se **crea** con la primera línea; si falta su carpeta (`logs/`), también se crea.
+- Se registra **cuando la operación ya se ha realizado** con éxito, nunca antes.
+
+### 7.4 Cómo se lee (`GET /api/audit`)
+
+Devuelve las últimas `last` líneas **sin modificarlas** (sin recortar ni reformatear), en el mismo orden en que están en el fichero. No se interpreta su contenido.
+
+---
+
+## 8. Evaluación
 
 Puntuación sobre 10. La aplicación debe **compilar y arrancar**: si no arranca, la nota es 0.
 
 | Bloque | Qué se valora | Puntos |
 |---|---|---|
-| Endpoints | Rutas, métodos, parámetros, códigos de estado y cuerpos de los apartados 5.1 a 5.8 | 1,5 |
-| Validaciones | Cuerpo (`POST`, `PUT`, `PATCH`), objeto anidado `supplier`, `id`, `limit`, `units` y `last` | 1,5 |
+| Endpoints | Rutas, métodos, parámetros, códigos de estado y cuerpos de los apartados 5.1 a 5.7 | 1,5 |
+| Validaciones | Cuerpo (`POST` y `PUT`), objeto anidado `supplier`, `id`, `limit`, `units` y `last` | 1,5 |
 | Errores | `@RestControllerAdvice` completo del apartado 6 y `500` sin filtrar detalles | 1,5 |
-| Configuración | `AppProperties`, `application.yml`, validación al arrancar, perfil `prod`, y que ninguna ruta o límite esté en el código | 1,5 |
+| Configuración | `AppProperties`, validación al arrancar, `application-prod.yml`, y que ninguna ruta o límite esté en el código | 1,5 |
 | MapStruct | `ProductMapper` con todas las reglas del apartado 4.3 y ninguna conversión manual de DTO | 1,5 |
-| Ficheros | Importación (5.9), exportación (5.10) y auditoría (5.8 y 5.11) con NIO | 1,5 |
+| Ficheros | Importación (5.8), exportación (5.9) y auditoría (5.7, 5.10 y apartado 7) con NIO | 1,5 |
 | Arquitectura | Paquetes del apartado 4.1, responsabilidad de cada capa y DTOs separados en `request` y `response` | 1,0 |
 
 Se descuenta si:
@@ -567,6 +606,6 @@ Se descuenta si:
 - Se usa `java.io.File` o se deja un stream sin cerrar.
 - Se escribe una ruta, un límite o un dato de configuración directamente en el código.
 - Hay lógica de negocio o acceso a ficheros en el controller, o el service depende de clases de HTTP.
-- Se modifican `Product`, `ProductRepository`, `Supplier` o `Category`.
+- Se modifican `Product`, `Supplier` o `Category`, o se cambia o quita algún método ya existente de `ProductRepository` (añadirle métodos nuevos sí está permitido).
 
 > Orden de trabajo recomendado: configuración → DTOs y mapper → endpoints de lectura → creación y modificación → errores y validaciones → ficheros. Prueba cada paso con `requests.http` antes de seguir.

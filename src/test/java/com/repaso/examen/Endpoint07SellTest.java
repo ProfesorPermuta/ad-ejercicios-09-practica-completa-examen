@@ -8,8 +8,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-@DisplayName("5.8 POST /api/products/{id}/sell")
-class Endpoint08SellTest extends BaseWebTest {
+@DisplayName("5.7 POST /api/products/{id}/sell")
+class Endpoint07SellTest extends BaseWebTest {
 
     @Test
     @DisplayName("Sin units vende 1: el stock baja de 8 a 7")

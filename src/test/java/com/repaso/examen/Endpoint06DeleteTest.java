@@ -9,8 +9,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-@DisplayName("5.7 DELETE /api/products/{id}")
-class Endpoint07DeleteTest extends BaseWebTest {
+@DisplayName("5.6 DELETE /api/products/{id}")
+class Endpoint06DeleteTest extends BaseWebTest {
 
     @Test
     @DisplayName("204 sin cuerpo, y el producto desaparece")
